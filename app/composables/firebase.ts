@@ -1,5 +1,5 @@
 import { type FirebaseApp, initializeApp } from "firebase/app";
-import { initializeAppCheck, ReCaptchaV3Provider } from "firebase/app-check";
+import { getToken, initializeAppCheck, ReCaptchaEnterpriseProvider, type AppCheck } from "firebase/app-check";
 import {
     type Auth,
     browserSessionPersistence,
@@ -52,6 +52,7 @@ export function getCollectionDocs(reference: CollectionReference) {
 
 // All data holders are created here so the app can prerender even without any actual data. (empty arrays, default strings, etc.)
 export const firebase = ref<FirebaseApp | null>(null);
+export const appCheck = ref<AppCheck | null>(null);
 export const auth = ref<Auth | null>(null);
 export const firestore = ref<Firestore | null>(null);
 export const storage = ref<FirebaseStorage | null>(null);
@@ -428,8 +429,8 @@ export const initializeFirebase = async () => {
     const config = useRuntimeConfig();
     try {
         firebase.value = initializeApp(config.public.firebase);
-        initializeAppCheck(firebase.value, {
-          provider: new ReCaptchaV3Provider('6LfQw_stAAAAAI_FB0Lb3KqrpbN2lwJTyWB2wpVH'),
+        appCheck.value = initializeAppCheck(firebase.value, {
+          provider: new ReCaptchaEnterpriseProvider('6LeP_fstAAAAAPt1O5ar72nHXgQz0pj7czZZCSIN'),
           isTokenAutoRefreshEnabled: true
         });
         firestore.value = getFirestore(firebase.value);
@@ -487,6 +488,14 @@ export const initializeFirebase = async () => {
         console.error("Error fetching site data:", error);
     }
 };
+
+export async function getAppCheckToken() {
+  if (appCheck.value) {
+    return (await getToken(appCheck.value)).token
+  }
+  console.error("App Check not initialized! Can't get token.");
+  return '';
+}
 
 export function isValidBlogEventId(id: string): string {
     // Must be valid UTF-8 characters (JavaScript strings are UTF-16, but this covers UTF-8)

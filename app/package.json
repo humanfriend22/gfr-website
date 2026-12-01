@@ -46,5 +46,18 @@
     "esbuild",
     "protobufjs",
     "sharp"
-  ]
+  ],
+  "devEngines": {
+    "packageManager": {
+      "name": "nub",
+      "version": "^0.11.3",
+      "onFail": "ignore"
+    }
+  },
+  "allowScripts": {
+    "@firebase/util": true,
+    "esbuild": true,
+    "protobufjs": true,
+    "sharp": true
+  }
 }

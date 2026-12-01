@@ -27,6 +27,10 @@ onMounted(() => {
         localStorage.clear();
         localStorage.setItem('commit', commit);
     }
+
+  updateLatestSeason().then(() => {
+      console.log(latestSeason.value)
+    })
 })
 </script>
 

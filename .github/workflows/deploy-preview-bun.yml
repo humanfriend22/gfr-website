@@ -1,10 +1,10 @@
 name: Deploy Preview (Bun)
 
 on:
-  push:
-    branches:
-      - main
-      - preview-*
+#   push:
+#     branches:
+#       - main
+#       - preview-*
   workflow_dispatch:
 
 permissions:

@@ -1,13 +1,42 @@
-async function fetchRE(url: string) {
-    const response = await fetch(
-        url,
-        {
+import { getAppCheckToken } from "./firebase";
+
+// async function fetchRE(url: string) {
+//     const response = await fetch(
+//         url,
+//         {
+//             headers: {
+//                 "Authorization":
+//                     `Bearer ${useRuntimeConfig().public.robotevents}`,
+//             },
+//         },
+//     );
+//     if (!response.ok) {
+//         throw new Error("Failed to fetch the latest season data.");
+//     }
+//     return (await response.json()).data;
+// }
+
+export async function fetchRE(url: string) {
+    let response: Response;
+
+    if (import.meta.client) {
+        // browser: go through the Hosting rewrite (App Check + CDN caching)
+        const u = new URL(url);
+        u.searchParams.sort(); // stable CDN cache key
+        const proxied = u.pathname.replace(/^\/api\/v2\//, "/api/re/") + u.search;
+
+        response = await fetch(proxied, {
+            headers: { "X-Firebase-AppCheck": await getAppCheckToken() },
+        });
+    } else {
+        // server / build time: call RobotEvents directly, as before
+        response = await fetch(url, {
             headers: {
-                "Authorization":
-                    `Bearer ${useRuntimeConfig().public.robotevents}`,
+                "Authorization": `Bearer ${useRuntimeConfig().robotevents}`,
             },
-        },
-    );
+        });
+    }
+
     if (!response.ok) {
         throw new Error("Failed to fetch the latest season data.");
     }
@@ -19,9 +48,13 @@ export async function fetchSeasonREId(seasonId: string) {
         `https://${useRuntimeConfig().public.roboteventsDomain}/api/v2/seasons?program%5B%5D=1`,
     );
     return seasons.find((season: any) =>
-        season.name.toLowerCase().includes(
+    {
+      console.log(season.name)
+      return season.name.toLowerCase().includes(
             seasonId.split("-").slice(0, 2).join(" "),
-        )
+
+      )
+    }
     ).id;
 }
 
@@ -41,11 +74,12 @@ export async function updateLatestSeason() {
     const parts = seasonName.replace(":", "").split(" ");
     const yearParts = parts.find((part) => !!parseInt(part[0] || "0"))?.split("-")!;
 
-    const word1 = parts[parts.length - 2]!.toLowerCase(),
-        word2 = parts[parts.length - 1]!.toLowerCase();
+    // ts broke cus its one word now
+    const yearIndex = parts.findIndex((part) => !!parseInt(part[0] || "0"));
+    const words = parts.slice(yearIndex + 1).map((word) => word.toLowerCase());
 
     latestSeason.value = {
-        id: `${word1}-${word2}-${
+        id: `${words.join("-")}-${
             yearParts.map((year) => year.slice(-2)).join("")
         }`,
         reId: parseInt(season.id),

@@ -4,6 +4,7 @@ import { templateRef } from '@vueuse/core';
 import { doc, setDoc, updateDoc } from 'firebase/firestore';
 import { getDownloadURL, ref as storageRef, uploadBytes } from 'firebase/storage';
 import { capitalize } from 'vue';
+import { fetchRE } from '~/composables/robotevents';
 
 const { team, seasonId, creating, allowedLetters } = defineProps<{
     team: Team,
@@ -119,22 +120,13 @@ async function save() {
 };
 
 async function updateREId() {
-    const url = `https://www.robotevents.com/api/v2/teams?registered=true&number%5B%5D=5327${team.letter}`;
-    const response = await fetch(url, {
-        headers: {
-            'Authorization': `Bearer ${useRuntimeConfig().public.robotevents}`
-        }
-    });
-    if (!response.ok) {
+    const url = `https://${useRuntimeConfig().public.roboteventsDomain}/api/v2/teams?registered=true&number%5B%5D=5327${team.letter}`;
+    const teams = await fetchRE(url);
+    if (teams.length == 0) {
         console.error('Failed to fetch RobotEvents team ID');
         return;
     };
-    const json = await response.json();
-    if (json.data.length === 0) {
-        window.alert(`No registered team found on RobotEvents.\n\nRequest URL: ${url}`);
-        return;
-    };
-    const reId = json.data[0].id;
+    const reId = teams[0].id;
     if (!Number.isSafeInteger(reId)) {
         window.alert(`Invalid RobotEvents team ID: ${reId}`);
         return;

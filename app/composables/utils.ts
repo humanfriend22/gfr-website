@@ -33,8 +33,9 @@ export async function isRealWord(word: string) {
 export function formatSeasonId(id: string, includeDate: boolean = true) {
     // e.g. "high-stakes-2425" -> "High Stakes 24-25"
     const parts = id.split("-");
-    let s = `${(capitalize(parts[0] || ""))} ${capitalize(parts[1] || "")}`;
-    if (includeDate) s += ` ${parts[2]?.slice(0, 2)}-${parts[2]?.slice(2)}`;
+    const year = parts.pop();
+    let s = parts.map((part) => capitalize(part)).join(" ");
+    if (includeDate) s += ` ${year?.slice(0, 2)}-${year?.slice(2)}`;
     return s;
 }
 

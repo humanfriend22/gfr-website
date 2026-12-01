@@ -6,7 +6,7 @@
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
-    "deploy": "firebase deploy --only functions",
+    "deploy": "tsc && firebase deploy --only functions",
     "logs": "firebase functions:log"
   },
   "engines": {
@@ -19,6 +19,7 @@
     "firebase-functions": "^6.0.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "firebase-functions-test": "^3.1.0",
     "typescript": "^5.7.3"
   },
@@ -27,5 +28,17 @@
     "@parcel/watcher",
     "protobufjs",
     "unrs-resolver"
-  ]
+  ],
+  "devEngines": {
+    "packageManager": {
+      "name": "nub",
+      "version": "^0.11.3",
+      "onFail": "ignore"
+    }
+  },
+  "allowScripts": {
+    "@firebase/util": true,
+    "@parcel/watcher": true,
+    "protobufjs": true
+  }
 }

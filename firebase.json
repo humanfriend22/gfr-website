@@ -42,6 +42,9 @@
         }
     ],
     "hosting": {
+        "rewrites": [
+            { "source": "/api/re/**", "function": { "functionId": "re", "region": "us-central1" } }
+        ],
         "public": "app/.output/public",
         "ignore": [
             "firebase.json",
