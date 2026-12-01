@@ -1,0 +1,47 @@
+name: Deploy Preview (Nub)
+
+on:
+  push:
+    branches:
+      - main
+      - preview-*
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+defaults:
+  run:
+    working-directory: ./app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+        - name: Checkout Code
+          uses: actions/checkout@v7
+
+        - name: Setup Nub
+          uses: nubjs/setup-nub@v0
+          with:
+            node-version: 24
+            working-directory: ./app
+            cache-dependency-path: app/bun.lock
+
+        - name: Install dependencies
+          run: nub install --frozen-lockfile
+
+        - name: Build the app
+          run: nub run build
+
+        - uses: FirebaseExtended/action-hosting-deploy@v0
+          id: deploy
+          with:
+            repoToken: ${{ secrets.GITHUB_TOKEN }}
+            firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_GAEL_FORCE_ROBOTICS_HF }}
+            projectId: gael-force-robotics-hf
+            channelId: ${{ github.ref_name == 'main' && 'preview' || format('preview-{0}', github.ref_name) }}
+
+        - name: Write Summary
+          run: echo "**view:** ${{ steps.deploy.outputs.details_url }}" >> $GITHUB_STEP_SUMMARY
