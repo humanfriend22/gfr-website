@@ -13,7 +13,8 @@ const editingSeason = ref<Season>({
         secretary: '',
         treasurer: '',
         junior_pred: '',
-        senior_pred: ''
+        senior_pred: '',
+        dev: ''
     },
     teams: []
 });
@@ -83,7 +84,8 @@ function showSeasonModal(mode: 'create' | 'edit') {
                 secretary: '',
                 treasurer: '',
                 junior_pred: '',
-                senior_pred: ''
+                senior_pred: '',
+                dev: ''
             },
             teams: []
         };

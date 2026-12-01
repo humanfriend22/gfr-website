@@ -53,10 +53,21 @@ export const re = onRequest({ secrets: [RE_TOKEN] }, async (req, res): Promise<v
 
   const path = req.path.replace(/^\/api\/re\//, "");
   const qs = req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "";
-  const r = await fetch(`https://events.vex.com/api/v2/${path}${qs}`, {
-    headers: { Authorization: `Bearer ${RE_TOKEN.value()}` },
-  });
-  const body = await r.text();
+  let r: Response;
+  let body: string;
+  try {
+    r = await fetch(`https://events.vex.com/api/v2/${path}${qs}`, {
+      headers: { Authorization: `Bearer ${RE_TOKEN.value()}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+    body = await r.text();
+  } catch (err) {
+    const timeout = err instanceof Error && err.name === "TimeoutError";
+    console.error("RobotEvents fetch failed", err);
+    res.status(timeout ? 504 : 502);
+    res.json({ error: timeout ? "Upstream timeout" : "Upstream unavailable" });
+    return;
+  }
 
   if (r.ok) res.set("Cache-Control", "public, max-age=300, s-maxage=300");
   res.status(r.status).type("json").send(body);
